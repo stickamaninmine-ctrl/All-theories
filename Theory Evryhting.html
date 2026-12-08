@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Теории Всего — место для безумных идей</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0a0a1a;
+    color: #e8e8f0;
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 80% 10%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(2px 2px at 40% 80%, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1px 1px at 90% 50%, rgba(255,255,255,0.4), transparent),
+      linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a0a1a 100%);
+    background-size: 550px 550px, 400px 400px, 300px 300px, 500px 500px, 350px 350px, 100% 100%;
+  }
+  
+  header {
+    padding: 30px 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    background: rgba(10,10,26,0.7);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  
+  h1 {
+    font-size: 2.5rem;
+    background: linear-gradient(90deg, #a78bfa, #ec4899, #f59e0b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  
+  .subtitle {
+    color: #9ca3af;
+    font-size: 1rem;
+    margin-bottom: 20px;
+  }
+  
+  .controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  
+  .btn-publish {
+    padding: 12px 28px;
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+  }
+  
+  .btn-publish:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(236, 72, 153, 0.5);
+  }
+  
+  .search-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 12px 20px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 30px;
+    color: white;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  
+  .search-input:focus {
+    border-color: #a78bfa;
+  }
+  
+  .search-input::placeholder { color: #6b7280; }
+  
+  main {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+  
+  .theories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  
+  .theory-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 22px;
+    cursor: pointer;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .theory-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, #a78bfa, #ec4899);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  
+  .theory-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(167, 139, 250, 0.4);
+    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.2);
+  }
+  
+  .theory-card:hover::before { transform: scaleX(1); }
+  
+  .theory-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #f3f4f6;
+  }
+  
+  .theory-about {
+    color: #a78bfa;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+  
+  .theory-preview {
+    color: #9ca3af;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .theory-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.85rem;
+    color: #6b7280;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: #6b7280;
+  }
+  
+  .empty-state h2 {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+    color: #9ca3af;
+  }
+  
+  /* Модальное окно */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(5px);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  
+  .modal-overlay.active { display: flex; }
+  
+  .modal {
+    background: #1a1a2e;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 30px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+  }
+  
+  .modal h2 {
+    margin-bottom: 20px;
+    background: linear-gradient(90deg, #a78bfa, #ec4899);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .form-group { margin-bottom: 18px; }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #d1d5db;
+    font-weight: 500;
+  }
+  
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: white;
+    font-size: 1rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  
+  .form-group input:focus,
+  .form-group textarea:focus {
+    border-color: #a78bfa;
+  }
+  
+  .form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+  }
+  
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+  
+  .btn-cancel {
+    padding: 10px 22px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #d1d5db;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  
+  .btn-cancel:hover { background: rgba(255,255,255,0.05); }
+  
+  .btn-submit {
+    padding: 10px 22px;
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  
+  .btn-delete {
+    padding: 8px 16px;
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  
+  .btn-delete:hover { background: rgba(239, 68, 68, 0.3); }
+  
+  .close-btn {
+    position: absolute;
+    top: 15px; right: 15px;
+    background: none;
+    border: none;
+    color: #9ca3af;
+    font-size: 1.8rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+  
+  .close-btn:hover { color: white; }
+  
+  .view-modal .theory-title {
+    font-size: 1.8rem;
+    margin-bottom: 15px;
+  }
+  
+  .view-modal .theory-about {
+    font-size: 1.05rem;
+    margin-bottom: 20px;
+  }
+  
+  .view-modal .theory-full {
+    color: #d1d5db;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    margin-bottom: 20px;
+  }
+  
+  .stats {
+    display: flex;
+    gap: 20px;
+    margin: 15px 0;
+    padding: 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+  
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #9ca3af;
+  }
+  
+  .like-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #d1d5db;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .like-btn:hover, .like-btn.liked {
+    background: rgba(236, 72, 153, 0.2);
+    border-color: #ec4899;
+    color: #ec4899;
+  }
+  
+  @media (max-width: 600px) {
+    h1 { font-size: 1.8rem; }
+    .controls { flex-direction: column; }
+    .search-input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✨ Теории Всего ✨</h1>
+  <p class="subtitle">Место, где безумные идеи становятся достоянием общественности</p>
+  <div class="controls">
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 Поиск по теориям...">
+    <button class="btn-publish" onclick="openPublishModal()">+ Опубликовать теорию</button>
+  </div>
+</header>
+
+<main>
+  <div class="theories-grid" id="theoriesGrid"></div>
+</main>
+
+<!-- Модалка публикации -->
+<div class="modal-overlay" id="publishModal">
+  <div class="modal">
+    <button class="close-btn" onclick="closePublishModal()">&times;</button>
+    <h2>📝 Новая теория</h2>
+    <form id="theoryForm" onsubmit="publishTheory(event)">
+      <div class="form-group">
+        <label>Название теории</label>
+        <input type="text" id="theoryTitle" required maxlength="100" placeholder="Например: Почему коты видят призраков">
+      </div>
+      <div class="form-group">
+        <label>О чём теория (кратко)</label>
+        <input type="text" id="theoryAbout" required maxlength="150" placeholder="Одно-два предложения, о чём речь">
+      </div>
+      <div class="form-group">
+        <label>Сама теория</label>
+        <textarea id="theoryBody" required placeholder="Расскажи всё подробно..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closePublishModal()">Отмена</button>
+        <button type="submit" class="btn-submit">Опубликовать</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Модалка просмотра -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal view-modal">
+    <button class="close-btn" onclick="closeViewModal()">&times;</button>
+    <div id="viewContent"></div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'theories_everything_v1';
+  
+  function loadTheories() {
+    const data = localStorage.getItem(STORAGE_KEY);
+    return data ? JSON.parse(data) : [];
+  }
+  
+  function saveTheories(theories) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(theories));
+  }
+  
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+  
+  function formatDate(timestamp) {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diff = Math.floor((now - date) / 1000);
+    
+    if (diff < 60) return 'только что';
+    if (diff < 3600) return Math.floor(diff/60) + ' мин. назад';
+    if (diff < 86400) return Math.floor(diff/3600) + ' ч. назад';
+    if (diff < 604800) return Math.floor(diff/86400) + ' дн. назад';
+    return date.toLocaleDateString('ru-RU');
+  }
+  
+  function renderTheories(filter = '') {
+    const grid = document.getElementById('theoriesGrid');
+    let theories = loadTheories().sort((a, b) => b.createdAt - a.createdAt);
+    
+    if (filter) {
+      const f = filter.toLowerCase();
+      theories = theories.filter(t => 
+        t.title.toLowerCase().includes(f) || 
+        t.about.toLowerCase().includes(f) || 
+        t.body.toLowerCase().includes(f)
+      );
+    }
+    
+    if (theories.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1/-1;">
+          <h2>${filter ? 'Ничего не найдено 🔍' : 'Пока нет теорий 🌌'}</h2>
+          <p>${filter ? 'Попробуй другой запрос' : 'Стань первым, кто опубликует свою теорию!'}</p>
+        </div>
+      `;
+      return;
+    }
+    
+    grid.innerHTML = theories.map(t => `
+      <div class="theory-card" onclick="viewTheory('${t.id}')">
+        <div class="theory-title">${escapeHtml(t.title)}</div>
+        <div class="theory-about">${escapeHtml(t.about)}</div>
+        <div class="theory-preview">${escapeHtml(t.body)}</div>
+        <div class="theory-meta">
+          <span>🕐 ${formatDate(t.createdAt)}</span>
+          <span>❤️ ${t.likes || 0}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  function openPublishModal() {
+    document.getElementById('publishModal').classList.add('active');
+    setTimeout(() => document.getElementById('theoryTitle').focus(), 100);
+  }
+  
+  function closePublishModal() {
+    document.getElementById('publishModal').classList.remove('active');
+    document.getElementById('theoryForm').reset();
+  }
+  
+  function publishTheory(e) {
+    e.preventDefault();
+    
+    const theory = {
+      id: Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
+      title: document.getElementById('theoryTitle').value.trim(),
+      about: document.getElementById('theoryAbout').value.trim(),
+      body: document.getElementById('theoryBody').value.trim(),
+      createdAt: Date.now(),
+      likes: 0,
+      liked: false
+    };
+    
+    const theories = loadTheories();
+    theories.push(theory);
+    saveTheories(theories);
+    
+    closePublishModal();
+    renderTheories(document.getElementById('searchInput').value);
+  }
+  
+  function viewTheory(id) {
+    const theories = loadTheories();
+    const t = theories.find(x => x.id === id);
+    if (!t) return;
+    
+    const content = document.getElementById('viewContent');
+    content.innerHTML = `
+      <div class="theory-title">${escapeHtml(t.title)}</div>
+      <div class="theory-about">${escapeHtml(t.about)}</div>
+      <div class="stats">
+        <div class="stat-item">🕐 ${formatDate(t.createdAt)}</div>
+        <button class="like-btn ${t.liked ? 'liked' : ''}" onclick="toggleLike('${t.id}')">
+          ${t.liked ? '❤️ Нравится' : '🤍 Нравится'} (${t.likes || 0})
+        </button>
+      </div>
+      <div class="theory-full">${escapeHtml(t.body)}</div>
+      <div class="modal-actions">
+        <button class="btn-delete" onclick="deleteTheory('${t.id}')">🗑️ Удалить</button>
+        <button class="btn-cancel" onclick="closeViewModal()">Закрыть</button>
+      </div>
+    `;
+    
+    document.getElementById('viewModal').classList.add('active');
+  }
+  
+  function closeViewModal() {
+    document.getElementById('viewModal').classList.remove('active');
+  }
+  
+  function toggleLike(id) {
+    const theories = loadTheories();
+    const t = theories.find(x => x.id === id);
+    if (!t) return;
+    
+    if (t.liked) {
+      t.likes = Math.max(0, (t.likes || 0) - 1);
+      t.liked = false;
+    } else {
+      t.likes = (t.likes || 0) + 1;
+      t.liked = true;
+    }
+    
+    saveTheories(theories);
+    viewTheory(id);
+    renderTheories(document.getElementById('searchInput').value);
+  }
+  
+  function deleteTheory(id) {
+    if (!confirm('Удалить эту теорию?')) return;
+    const theories = loadTheories().filter(t => t.id !== id);
+    saveTheories(theories);
+    closeViewModal();
+    renderTheories(document.getElementById('searchInput').value);
+  }
+  
+  // Поиск
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    renderTheories(e.target.value);
+  });
+  
+  // Закрытие модалок по клику на фон
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        overlay.classList.remove('active');
+      }
+    });
+  });
+  
+  // Закрытие по Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    }
+  });
+  
+  // Демо-теории при первом запуске
+  if (loadTheories().length === 0) {
+    saveTheories([
+      {
+        id: 'demo1',
+        title: 'Время — это иллюзия памяти',
+        about: 'Прошлое и будущее существуют одновременно',
+        body: 'Что если время не течёт, а мы просто перемещаемся по нему как по книге? Каждая секунда уже существует, и наше сознание просто "читает" страницы одну за другой. Это объясняет дежавю — возможно, мы случайно перескакиваем на уже прочитанную страницу.',
+        createdAt: Date.now() - 3600000,
+        likes: 42,
+        liked: false
+      },
+      {
+        id: 'demo2',
+        title: 'Коты видят параллельные измерения',
+        about: 'Почему они смотрят в пустоту',
+        body: 'Когда кот внезапно замирает и смотрит в пустой угол — он не сошёл с ума. Его зрение улавливает колебания между параллельными реальностями. Мурчание — это способ синхронизироваться с другой вселенной. Именно поэтому коты любят коробки: это идеальные резонаторы между измерениями.',
+        createdAt: Date.now() - 86400000,
+        likes: 128,
+        liked: false
+      }
+    ]);
+  }
+  
+  renderTheories();
+</script>
+
+</body>
+</html>
